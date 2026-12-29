@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "The Substrate: Cross-scope ground-state coherence from one operator and one boundary condition"
+type: software
+authors:
+  - family-names: Fitch
+    given-names: John Zachary
+    email: zack@internetuniverse.org
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0007-7953-1531"
+version: 1.0.0
+date-released: 2026-12-28
+repository-code: "https://github.com/johnzfitch/the-substrate"
+license:
+  - CC-BY-4.0
+keywords:
+  - "spectral memory"
+  - "Casimir operator"
+  - "upper half-plane"
+  - "Neumann boundary condition"
+  - "ground state"
+  - "spectral gap"
+preferred-citation:
+  type: article
+  title: "The Substrate: Cross-scope ground-state coherence from one operator and one boundary condition"
+  authors:
+    - family-names: Fitch
+      given-names: John Zachary
+      affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0009-0007-7953-1531"
+  year: 2026
+  url: "https://github.com/johnzfitch/the-substrate"

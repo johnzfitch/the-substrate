@@ -1,0 +1,1258 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{etch-math}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\sltwoR}{\mathrm{SL}(2,\RR)}
+\newcommand{\sltwoZ}{\mathrm{SL}(2,\ZZ)}
+\newcommand{\SOtwo}{\mathrm{SO}(2)}
+\newcommand{\sltwo}{\mathfrak{sl}(2,\RR)}
+\newcommand{\Lap}{\Delta}
+\newcommand{\Lapk}{\Delta_k}
+\newcommand{\Cas}{\mathcal{C}}
+\newcommand{\Casimir}{\mathcal{C}_k}
+\newcommand{\fH}{\mathfrak{H}}
+
+% One counter for every numbered statement, so that no two printed labels carry
+% the same number and the numbering other papers cite is kept.
+\makeatletter
+\let\c@definition\c@tcb@cnt@theorem
+\let\c@remark\c@tcb@cnt@theorem
+\makeatother
+
+% summary panel on the kit's secondary plate
+\providecommand{\abs}[1]{\lvert #1 \rvert}
+\newtcolorbox{summarybox}[1][]{esmath-thmbox-mid, title={#1}}
+
+\hypersetup{
+  pdftitle={The Substrate: Cross-scope ground-state coherence from one operator and one boundary condition},
+  pdfauthor={John Zachary Fitch}}
+
+\begin{document}
+
+\begin{center}
+\estitle{The Substrate}\\[4pt]
+\essubtitle{Cross-scope ground-state coherence from one operator and one boundary condition}\\[10pt]
+{\eshead\normalsize John Zachary Fitch}\\[3pt]
+{\footnotesize Independent Researcher \,\textperiodcentered\, \texttt{zack@internetuniverse.org} \,\textperiodcentered\, ORCID \href{https://orcid.org/0009-0007-7953-1531}{0009-0007-7953-1531}}\\[3pt]
+{\eshead\footnotesize April 2026, revised December 2026}
+\end{center}
+
+\esrule
+\begin{abstract}
+\noindent
+The Shadow Series identifies the spectral decomposition of transformer hidden
+states with the action of the Casimir of $\sltwo$, a second-order differential
+operator, on functions over the upper half-plane $\HH = \sltwoR / \SOtwo$.  It proves its
+results for the axis across sessions.  This paper asks what happens when the same
+model is used at several scopes: layer, generation, session and
+cross-session.  Each scope has a lowest mode, its ground state, and the ground states of
+different scopes fit together.  This coherence has been treated as a phenomenological
+observation that needs a separate justification at each scope.  We show that this
+justification is unnecessary.
+
+Each scope corresponds to an interval $X_s$ on the imaginary axis.  The same
+operator $L_k$, up to a factor and a constant the Casimir on functions of $y$ alone, acts at
+each scope, with the same Neumann boundary condition: the derivative in~$y$ is zero at both ends.
+On every interval the ground state is the constant function, with
+eigenvalue~$0$.  The gap above it is at least $(k-1)^2/4$ at every scope, where
+$k$ is the weight.  Restriction from a larger scope to a smaller one carries
+ground state to ground state, and no higher mode has this last property.
+
+The coherence comes from the equation and the boundary condition.  It does not come from
+$\sltwoR$-equivariance, which no bounded scope inherits.  What the group gives is that the
+spectrum at a scope depends only on its length.  We separate the operator-side invariants of
+the framework, which are the same at every scope (the operator, weight, gap bound, ground
+state, kernel symbol), from the domain-side variables, which are not (carrier set,
+higher-mode spectrum, volume).  Three structural questions remain open: the role of the
+$N$- and $K$-directions of the Iwasawa decomposition in transformer architecture, the
+architectural signature of metaplecticity at half-integer weight, and the explicit
+$\Gamma$-module for Eichler cohomology at real weight $k = 3/2$.  Mathematical claims are
+the author's responsibility; contributions to the structural account of coherence across
+scopes were developed in collaboration with Anthropic's Claude.
+\end{abstract}
+
+\smallskip
+\noindent\textit{2020 Mathematics Subject Classification:} 11F37, 22E45, 68T07.\\
+\textit{Keywords:} homogeneous space, Casimir element, automorphic Laplacian,
+spectral gap, Neumann ground state, mock modular forms, transformer architecture.
+
+\newpage
+{\small\tableofcontents}
+\newpage
+
+
+%% =======================================================================
+\section{Introduction}
+\label{sec:intro}
+%% =======================================================================
+
+Put a history on a line by recency, and look at functions on this line.  The
+simplest one is constant: it does not depend on recency at all.  The next one
+changes sign once between the two ends, the one after it twice, and so on.  These
+shapes are called \emph{modes}, like the overtones of a string.  They are the
+eigenfunctions of a differential operator, the recency operator~$L_k$, with slope zero at
+both ends, and the constant is mode-0.
+
+Now take a short history inside a long one.  The present is at recency $y = 1$, and older
+content has smaller~$y$.  On the short history $y$ runs from $1/10$ to~$1$, on the long one
+from $1/100$ to~$1$.  Mode-0 is the constant on both.
+So if you cut the long history down to the short one, mode-0 becomes mode-0.
+Mode~1 does not do this.  At the weight $k = 3/2$ that the series uses, mode~1 of
+the short history changes sign at $y = 0.36$.  Mode~1 of the long history changes
+sign at $y = 0.17$.  After the cut it still changes sign once, but at another place, and its
+slope at the cut $y = 1/10$ is not zero.  So it is not a mode of the short history.  The eigenvalues differ too.  Mode~1 has the eigenvalue $1.92$ on the
+short history and $0.53$ on the long one, and mode-0 has the eigenvalue $0$ on both.
+\Cref{thm:matryoshka} states this in general.
+
+The Shadow Series~\cite{fitch2026shadow,fitch2026classical} identifies the spectral
+decomposition of transformer hidden states on the log-recency axis $t = \log y$ with that of
+the automorphic Laplacian $\Lapk$ on the upper half-plane~$\HH$.  We call the mathematics of the
+series the \emph{framework}.  Here we extend the identification to
+several scales, which we call \emph{scopes}.  The series treats memory across sessions and shadow
+injection~\cite{fitch2026shadow}, scopes inside each other~\cite{fitch2026scoped}, the stability of the ground state and of identity
+as sessions accumulate~\cite{fitch2026abs}, and the deformation between the two
+kernel operators of the series~\cite{fitch2026bridge}.
+
+At each scope the same observation returns: mode-0 plays a privileged role.  It is
+the lowest spectral component, the projection onto the kernel (the null space) of~$L_k$, and
+$L_k$ is $\Lapk$ on functions of $y$ alone.  So it is the part of the signal that does not
+depend on recency, and a gap separates it from the higher modes.  This paper is
+about that mode, the \emph{recency-invariant mode}.  The series reserves the word
+\emph{identity} for a different vector, the top eigenmode $\psi_0$ of the
+reconstruction kernel, a second operator of the series, for which we always take $k > 0$.  This vector overlaps the
+recency-invariant mode but does not coincide with it~\cite[Remark 5.4]{fitch2026shadow}.
+
+Mode-0 at the layer scope and mode-0 at the session scope are taken to encode
+commensurable information, that is, information that can be compared.  In this
+picture the ground states of the scopes sit inside each other like Russian dolls, a
+``matryoshka''.  That they fit together is their \emph{coherence}.  So far the
+series has treated the coherence as an empirical regularity, justified at each scope
+by what is observed there.
+
+This paper replaces the observation by a structural reason.  The matryoshka follows
+from three things that are already in the framework, so it does not have to be
+justified scope by scope:
+
+\begin{enumerate}\setlength\itemsep{0.2em}
+  \item The half-plane is a homogeneous space, $\HH = \sltwoR/\SOtwo$, and the
+        recency axis is an orbit of dilations
+        (\Cref{sec:substrate}).
+  \item The Laplacian comes from the Casimir:
+        $\Lapk = -\tfrac{1}{2}\Cas + \tfrac{k(k-2)}{4}$ on weight-$k$
+        functions, where $\Cas$ is the quadratic
+        invariant of $\sltwo$, unique up to a scalar
+        (\Cref{sec:casimir}).  This puts the same operator at every scope.
+  \item The boundary condition is Neumann in~$y$, the convention of the
+        series~\cite{fitch2026shadow}, at the ends of every scope
+        (\Cref{sec:matryoshka}).
+\end{enumerate}
+
+The operator sends constants to~$0$ and the boundary condition admits them, so the
+constant function is the ground state at every scope.  The ground states of
+different scopes are therefore not separate things that need a
+correspondence.  They are one function, seen on different intervals.
+
+\subsection{What this paper does and does not claim}
+
+\textbf{Does claim.}  We claim three things.  The operator, the weight, the bound
+$V_0 = (k-1)^2/4$ on the gap, and the ground state do not see the scope: they are the
+same for every bounded interval on the recency axis.  Restriction from a scope to a
+sub-scope maps mode-0 isomorphically onto mode-0, and does this for no higher
+mode (\Cref{thm:matryoshka}).  Up to a scalar, there is exactly one
+function on the recency axis whose restriction to every scope is the ground
+state there (\Cref{cor:univalent_identity}).
+
+\textbf{Does not claim.}  We do not claim that this coherence is a consequence of
+$\sltwoR$-equivariance, that is, of an operator commuting with the whole group.  No
+nonempty proper subset of $\HH$ is $\sltwoR$-invariant, and no bounded interval is
+invariant under any nontrivial dilation, so the group does not act on functions over a
+scope.  We do not claim that the spectral projections onto mode-0 commute with
+extending a function by zero from one scope to a larger one; they do not
+(\Cref{sec:says}).  We do not claim that higher modes correspond across scopes, or
+that anything here applies to the identity mode~$\psi_0$ of the kernel, whose shape
+changes with the length of the scope.
+
+\textbf{Status of empirical predictions.}  The structural claims of this
+paper are mathematical.  That they describe real transformers is a conjecture: it
+says that layers, generation steps, sessions and cross-session histories realize
+sub-domains of~$\HH$, scope by scope.  For sessions and cross-session histories this conjecture is the subject
+of~\cite{fitch2026shadow,fitch2026skv,fitch2026scoped}.  Nothing in this
+paper depends on additional empirical input beyond what those works
+establish.
+
+\subsection{Relation to the rest of the series}
+
+This paper sits one level below~\cite{fitch2026classical}.  That work gives the
+classical mathematics of the Shadow framework: the
+harmonicity of the Zwegers completion, the $\xi$-operator identity,
+Eichler--Shimura cohomology, and a reading of attention sinks through the
+splitting of modular forms into cusp forms and Eisenstein
+series~\cite[Remark 9.4]{fitch2026classical}.
+The present paper adds no new mathematical machinery to it.  It
+reads the existing identifications again through the homogeneous space, so that one
+can see the structure across scopes, and it identifies what was implicit in the original
+construction.
+
+Three more papers work on this substrate, the half-plane with the action of its group.
+The scoped-memory paper~\cite{fitch2026scoped} nests scopes and lets each
+inherit the shadow of the one above.  The
+ground-state-absoluteness paper~\cite{fitch2026abs} studies how the identity
+coefficient settles as sessions accumulate, and separates it from the error
+that the gap of $L_k$ controls.  The measure-deformation
+bridge~\cite{fitch2026bridge} connects the implementation operator
+and the theory operator by a one-parameter family with the same kernel and a
+varying measure.  We do not extend these works here.  We describe the setting in
+which they take place.
+
+\subsection{Background}
+
+The argument uses four objects from the theory of Lie groups: a homogeneous space
+(\Cref{sec:substrate}), the Iwasawa decomposition~\eqref{eq:iwasawa}, a Lie algebra and
+its Casimir element (\Cref{sec:casimir}).  We introduce each of them where it is first
+needed, with an example.  The first is a space on which a group can carry every point to
+every other, as the rotations do on a globe.  The last is a combination of degree~$2$ of the
+elements of the Lie algebra that commutes with all of them.  Beyond these we use calculus,
+$2\times2$ matrices and the eigenfunctions of a second-order differential operator on an
+interval.  If you know the four objects, you can go straight on.  The general theory,
+with proofs, is in Knapp~\cite{knapp1986} and Helgason~\cite{helgason1984}.
+Lang~\cite{lang1985} treats the one group $\sltwoR$ that we use.  If you come from machine
+learning, Hall~\cite{hall2015} may be the easiest start: it develops Lie groups and Lie
+algebras through matrices, with linear algebra only.
+
+
+%% =======================================================================
+\section{The Substrate: $\HH$ as a Homogeneous Space}
+\label{sec:substrate}
+%% =======================================================================
+
+On a globe, a rotation can carry any point to any other.  The rotations that leave
+the north pole in place are the turns about the axis.  So a point of the globe
+corresponds to a rotation that carries the pole to it, and two such rotations differ by
+a turn about the axis.  A space whose points a group can carry into each other in this
+way is called \emph{homogeneous}.  The upper half-plane $\HH$ is one too.  The group is
+$\sltwoR$, the real $2\times2$ matrices of determinant~$1$.  The point $i$ takes the
+place of the pole, and $\SOtwo$ takes the place of the turns about the axis.
+
+This section collects the facts about~$\HH$ that the rest of the paper depends on.
+They are classical (see~\cite{knapp1986,helgason1984,bump1997}).  We
+state them in the notation of the framework, so that the argument across scopes
+is self-contained.
+
+\subsection{The homogeneous-space presentation}
+
+The upper half-plane $\HH = \{\tau = x + iy : y > 0\}$ carries an action
+of $\sltwoR$ by Möbius transformations:
+\begin{equation}
+  \begin{pmatrix} a & b \\ c & d \end{pmatrix} \cdot \tau
+  = \frac{a\tau + b}{c\tau + d}.
+\end{equation}
+For example, $a = d = 1$, $b = 3$, $c = 0$ gives the shift $\tau \mapsto \tau + 3$, and $a =
+2$, $d = \tfrac12$, $b = c = 0$ gives the stretch $\tau \mapsto 4\tau$.  A stretch and then a
+shift carry $i$ to any point $x + iy$: the stretch takes $i$ to $iy$, and the shift
+adds~$x$.  So every point of $\HH$ can be reached from every other by some $g \in \sltwoR$,
+by way of~$i$.  An action with this property is called \emph{transitive}.
+
+The stabilizer of $i \in \HH$ consists of the matrices that leave $i$ in place.  It is
+\begin{equation}
+  \mathrm{Stab}_{\sltwoR}(i) = \SOtwo
+  = \left\{
+    \begin{pmatrix} \cos\theta & \sin\theta \\
+                   -\sin\theta & \cos\theta \end{pmatrix}
+    : \theta \in [0, 2\pi)
+  \right\}.
+\end{equation}
+By the orbit-stabilizer theorem, this gives the homogeneous-space
+presentation
+\begin{equation}
+  \HH \cong \sltwoR / \SOtwo.
+\end{equation}
+The point $g \cdot i$ corresponds to the coset $g\,\SOtwo$.  This says more than that the
+two sides are diffeomorphic.  It identifies $\HH$ with a coset space of a Lie group,
+and so $\HH$ inherits an $\sltwoR$-equivariant structure from the group.
+
+\subsection{The Iwasawa decomposition}
+
+Every matrix in the group is a shift times a stretch times a rotation, and in only
+one way.  This is the Iwasawa decomposition: every $g \in \sltwoR$ factors uniquely as
+\begin{equation}
+  \label{eq:iwasawa}
+  g = nak, \qquad
+  n \in N,\ a \in A,\ k \in K,
+\end{equation}
+where
+\[
+  N = \left\{
+    \begin{pmatrix} 1 & b \\ 0 & 1 \end{pmatrix} : b \in \RR
+  \right\}, \quad
+  A = \left\{
+    \begin{pmatrix} a & 0 \\ 0 & a^{-1} \end{pmatrix} : a > 0
+  \right\}, \quad
+  K = \SOtwo.
+\]
+The three subgroups move the points of $\HH$ in three ways:
+\begin{itemize}\setlength\itemsep{0.2em}
+  \item $N$ acts by horizontal translation: $\tau \mapsto \tau + b$.
+  \item $A$ acts by hyperbolic dilation: $\tau \mapsto a^2 \tau$.
+        The orbit of $i$ under $A$ is the imaginary axis
+        $\{iy : y > 0\}$.
+  \item $K$ fixes $i$ (by construction) and acts as hyperbolic rotation
+        about $i$.
+\end{itemize}
+
+So the imaginary axis is not an arbitrary choice of coordinate.  It is the canonical
+one-dimensional geodesic of the homogeneous space: the shortest way between two of its
+points runs along it.  The Iwasawa decomposition determines it uniquely, up to the action of
+$\sltwoR$, which transports it to other geodesics.  Its hyperbolic arc length is $t = \log
+y$.  For example, the way from $i$ to $10i$ is as long as the way from $10i$ to $100i$,
+namely $\log 10 \approx 2.3$.  This axis is the log-recency axis of the Shadow framework.
+
+\subsection{Discrete subgroups and modular curves}
+
+The integer matrices $\sltwoZ \subset \sltwoR$ form a discrete subgroup.
+Treat two points as one if an integer matrix carries one to the other.  The result
+is the quotient $\sltwoZ \backslash \HH$, a noncompact Riemann surface of
+genus 0 with two orbifold points (at $i$ and at $\rho = e^{2\pi i / 3}$)
+and one cusp at $i\infty$.  Modular and automorphic forms are sections of
+line bundles over this orbifold.  When an integer matrix moves the point, the form is
+multiplied by a factor, the cocycle $(c\tau + d)^k$.  The parameter $k$, the
+\emph{weight}, specifies which line bundle the form is a section of.
+
+Half-integer weight requires the metaplectic double cover
+$\widetilde{\sltwoR}$ of $\sltwoR$.  A character of weight~$k$ sends the rotation
+by~$\theta$ to the number $e^{ik\theta}$.  The rotation by $2\pi$ is the identity, but at
+$k = 3/2$ its number would be $e^{3\pi i} = -1$.  So half-integer characters of
+the stabilizer $\SOtwo$ exist only on the double cover, where it takes two full turns to
+come back to the identity.  The framework's
+weight $k = 3/2$ is of this kind.  We return to this in
+\Cref{sec:open_questions}.
+
+\subsection{Three facts that the argument uses}
+
+The rest of the paper uses three facts about $\HH$ as a homogeneous space.
+
+\textbf{(F1) $\sltwoR$-equivariance is automatic.}  An operator is \emph{equivariant} if it
+commutes with the action of the group: you can move a function first and then apply the
+operator, or the other way round, with the same result.  Any operator on functions over
+$\HH$ that arises from the center of the enveloping algebra of $\sltwo$ commutes with
+the $\sltwoR$-action, and so is equivariant for free.  \Cref{sec:casimir} explains these
+words and gives the operator.  So we do not have to construct $\sltwoR$-equivariant operators by hand.
+We identify which operators are already equivariant.
+
+\textbf{(F2) Sub-domains are rarely invariant.}  A sub-domain $X \subseteq \HH$ is
+$G$-invariant for $G \subseteq \sltwoR$ if $g \cdot X = X$ for all $g \in G$.  Since the
+action is transitive, the only nonempty $\sltwoR$-invariant sub-domain is $\HH$ itself.  In
+the same way, only the whole globe is invariant under all rotations.  The
+imaginary axis is $A$-invariant but not $\sltwoR$-invariant.  A horocyclic neighborhood of the
+cusp at $i\infty$, that is, the part of $\HH$ above a horizontal line, is $N$-invariant.  A bounded interval on the imaginary axis
+is invariant under no nontrivial dilation: a stretch by $2$ carries the segment from $i$ to
+$10i$ to the one from $2i$ to~$20i$.
+
+\textbf{(F3) Differential operators restrict; symmetry is transported.}  A
+differential operator acts on functions on any interval or open set.  So an
+equivariant differential operator is given by the same formula on every
+sub-domain.  The group does not act on functions on~$X$ unless $X$ is
+invariant.  Instead $g$ carries functions on $X$ to functions on $gX$, and an
+equivariant operator on $X$ to the same operator on~$gX$.
+
+(F1) puts the
+same operator at every scope.  (F2) says that a scope, being bounded, does not
+inherit the symmetry.  (F3) says what survives: one formula everywhere, and
+equal spectra on intervals that a dilation carries into each other
+(\Cref{sec:Aequiv}).
+
+%% =======================================================================
+\Needspace*{12\baselineskip}
+\section{The Casimir as the Canonical Operator}
+\label{sec:casimir}
+%% =======================================================================
+
+On the globe the Laplacian of the sphere commutes with all rotations.  It is, up to
+sign, the sum of the squares of the three infinitesimal rotations.  We now find the
+operator that plays this role on~$\HH$.  The homogeneous-space structure forces it: in
+degree~$2$ there is only one, up to a scalar and an additive constant.
+
+\subsection{The Casimir element}
+
+The Lie algebra $\sltwo$ consists of $2 \times 2$ real trace-zero matrices.
+These are the directions in which one can leave the identity inside $\sltwoR$.
+A standard basis is the Chevalley basis $\{H, E, F\}$ with
+\begin{equation}
+  H = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},\quad
+  E = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix},\quad
+  F = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix},
+\end{equation}
+satisfying $[H, E] = 2E$, $[H, F] = -2F$, $[E, F] = H$, where $[X,Y] = XY - YX$.  Here
+$H$ is the direction of the stretches in~$A$, $E$ that of the shifts in~$N$, and
+$E - F$ that of the rotations in~$K$.
+
+In the universal enveloping algebra $U(\sltwo)$ we may multiply elements of the Lie
+algebra and add the products.  The only rules for the products of $H$, $E$ and $F$ are
+the three relations above.  In it, the \emph{Casimir element}
+\begin{equation}
+  \label{eq:casimir}
+  \Cas = \tfrac{1}{2} H^2 + EF + FE
+\end{equation}
+satisfies $[\Cas, X] = 0$ for all $X \in \sltwo$, and up to a scalar
+and an additive constant it is the only element of degree 2 that does.  So $\Cas$ commutes
+with every element of $U(\sltwo)$: it lies in the \emph{center}.  Direct computation
+gives $[\Cas, H] = [\Cas, E] = [\Cas, F] = 0$.  For~$E$, for example,
+$[\tfrac12 H^2, E] = HE + EH$ and $[EF + FE, E] = -(HE + EH)$, and the sum is~$0$.
+
+The adjoint representation is the action of the group on its own Lie algebra.  It is
+irreducible, and its symmetric square contains the trivial representation exactly once.
+Existence and uniqueness follow from this.
+
+\subsection{Descent to a differential operator}
+
+The elements of $\sltwo$ also act on functions.  Move the points of~$\HH$ a little in the
+direction of one element, and ask how fast the function changes.  In this way the
+differential of the Möbius action turns each Lie-algebra element into a
+first-order differential operator on functions on~$\HH$.  For example, $E$ is the direction
+of the shifts, so up to a sign it gives $\partial/\partial x$.  The Casimir has degree~$2$,
+and it gives an operator of second order.
+
+We need this for functions of weight $k$.  They are sections of the line bundle determined
+by the character $\chi_k$ of $K = \SOtwo$, and $g$ acts on them by
+$(f|_k g)(\tau) = (c\tau+d)^{-k}f(g\tau)$.  When $k$ is a half-integer, $\SOtwo$ and
+$\sltwoR$ stand for their double covers.  On these functions the
+Casimir acts as $\Cas = -2\Lapk + \tfrac{k(k-2)}{2}$, where
+\begin{equation}
+  \label{eq:laplacian_def}
+  \Lapk = -y^2 \left(
+    \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}
+  \right)
+  + iky\left(
+    \frac{\partial}{\partial x} + i\frac{\partial}{\partial y}
+  \right)
+\end{equation}
+is the \emph{weight-$k$ hyperbolic Laplacian}
+(see~\cite{bump1997,iwaniec_spectral2002}; the precise normalization
+varies by source).  On functions of $y$ alone it is
+$-y^2\partial_y^2 - ky\,\partial_y$, the recency operator~$L_k$ of the
+series.  Every term of both formulas contains a derivative, so both operators send
+constants to~$0$.  \Cref{sec:matryoshka} uses this.  The Laplacian also inherits the
+symmetry of the Casimir:
+
+\begin{proposition}{Casimir equivariance}{casimir_equiv}
+$\Lapk$ commutes with the $\sltwoR$-action on weight-$k$ functions.
+\end{proposition}
+
+\begin{proof}
+Since $\Cas \in Z(U(\sltwo))$ is central, its image under any
+representation commutes with the image of every Lie algebra element.
+Since $\sltwoR$ is connected, invariance under the Lie algebra gives
+invariance under the group: $\mathrm{Ad}(g)\Cas = \Cas$ for all
+$g \in \sltwoR$ (see, e.g., Knapp~\cite{knapp1986}, Ch.~VIII).  Hence
+the descent of $\Cas$, and with it $\Lapk$, commutes with the group
+action.
+\end{proof}
+
+This is \textbf{(F1)} from \Cref{sec:substrate} for the operator~$\Lapk$.  We do not have to
+check the equivariance of $\Lapk$ case by case.  It holds because $\Lapk$ is the Casimir,
+up to a factor and a constant.
+
+\subsection{The spectral gap}
+
+On the imaginary axis, in the arc length $t = \log y$, the operator becomes minus the
+second derivative plus a constant.  Write a function of $y$ as $u = y^{-(k-1)/2}v$.  This is the
+Liouville transformation.  It absorbs the measure $y^{k-2}dy$, which we use on the axis,
+into the function: the integral of $\abs{u}^2$ against this measure is the integral of
+$\abs{v}^2$ against~$dt$.  On~$v$ the restriction of $\Lapk$ to the $A$-direction takes the
+form
+\begin{equation}
+  \label{eq:Lk_axis}
+    L_k = -\frac{\partial^2}{\partial t^2} + V_0,
+  \qquad V_0 = \frac{(k-1)^2}{4}.
+\end{equation}
+On the whole axis its spectrum is $[V_0,\infty)$, so $V_0$ is the
+\emph{continuous threshold}.  At $k = 3/2$, for example, $V_0 = 1/16$.
+
+On a bounded interval with the Neumann condition
+in~$y$ the constant function is an eigenfunction with eigenvalue~$0$, below that
+threshold, and every other eigenvalue lies above $V_0$ (\Cref{thm:matryoshka}).
+So $V_0$ is a lower bound for the \emph{spectral gap} between the ground state
+and the rest.  The Roelcke--Bridge identity
+(\cite{fitch2026bridge}, supplement, Lemma~2.1) gives
+$V_0 + \lambda_0^{\text{Roelcke}} = 1/4$, relating this threshold to the one in
+Selberg's normalization.
+
+The bound depends only on $k$, not on the interval.  We call a quantity
+\emph{operator-side} if it is the same at every scope, as this bound is.  \Cref{sec:intro}
+promised this invariance, and \Cref{sec:matryoshka} uses it.
+
+\subsection{Two spectral densities}
+
+Two functions of a frequency~$\xi$ appear in the series.  One belongs to the Laplacian on
+the whole half-plane, the other to the reconstruction kernel.  At the weight $k = 3/2$ of the
+series, the first grows with the frequency and the second falls.  The spectral hierarchy of the
+series, the strict order of the kernel's eigenvalues, comes from the second.
+
+The first is the Plancherel density.  The continuous spectrum of $\Lapk$ on $L^2(\HH)$ is
+parameterized by a real variable $\xi$, with Plancherel density
+$\abs{c(\tfrac12+i\xi,k)}^{-2}$, where
+\begin{equation}
+  c(s,k) = \frac{\pi\,2^{2-2s}\,\Gamma(2s-1)}{\Gamma(s+\frac{k}{2})\,\Gamma(s-\frac{k}{2})}
+\end{equation}
+is the Harish-Chandra $c$-function at K-type~$k$, that is, for
+weight~$k$~\cite{harishchandra1958,helgason1984}.  By the reflection and duplication
+formulas for $\Gamma$,
+\begin{equation}
+  \label{eq:planch}
+  \frac{1}{\abs{c(\tfrac12+i\xi,k)}^{2}}
+  = \frac{1}{\pi}\,\frac{\xi\,\sinh 2\pi\xi}{\cosh 2\pi\xi + \cos\pi k}.
+\end{equation}
+At $k=0$ this is $\pi^{-1}\xi\tanh\pi\xi$, and at $k = 3/2$ it is $\pi^{-1}\xi\tanh
+2\pi\xi$.  For $\xi \geq 0$ both increase with~$\xi$: this density puts more weight on high
+frequencies.  At $k = 3/2$ it is $0.16$ at $\xi = 1/2$ and $0.32$ at $\xi = 1$.
+
+The framework's spectral hierarchy~\cite{fitch2026shadow,
+fitch2026proofs} does not come from this density.  It comes from the
+reconstruction kernel, whose symbol on the recency axis is
+\begin{equation}
+  \label{eq:symbol}
+  \hat\sigma(\xi) = \frac{\abs{\Gamma(k/2+i\xi)}^2}{\Gamma(k)}.
+\end{equation}
+For $k > 0$ the operator with this symbol is convolution with $(2\cosh(t/2))^{-k}$ in the
+variable~$t$.  So on the whole axis it multiplies the wave $e^{i\xi t}$ by
+$\hat\sigma(\xi)$.  At $k = 3/2$ this number is $1.69$ at $\xi = 0$, $0.97$ at $\xi = 1/2$
+and $0.30$ at $\xi = 1$.  In the language of representations, $\hat\sigma$ is, up to a constant factor, the dilation
+spectral density of the lowest-weight vector of the weight-$k$ discrete series.  We use only the
+formula.
+
+The symbol depends only on~$k$.  For $k > 0$ it is strictly
+decreasing in~$\abs{\xi}$.  At a scope we cut the convolution off to the interval, and call the
+result the \emph{kernel operator}.  Its eigenvalues are strictly ordered at every
+scope~\cite{fitch2026proofs}, and their values depend on the length of the scope and not on its
+position.
+\begin{summarybox}[The operator-side invariants]
+\textbf{Three things are the same on every bounded interval of the recency
+axis:}
+\begin{enumerate}\setlength\itemsep{0.1em}
+  \item \emph{The operator.}
+        $L_k$ is the restriction of $\Lapk$, and $\Lapk$ commutes with the group.
+  \item \emph{The gap bound.}
+        $V_0 = (k-1)^2/4$, below every eigenvalue except that of mode-0.
+  \item \emph{The kernel symbol.}
+        $\hat\sigma(\xi)$, strictly decreasing for $k > 0$.
+\end{enumerate}
+\textbf{In the spirit of Klein~\cite{klein1872erlangen}, these belong to the
+operator and the group.  What varies belongs to the interval.}
+\end{summarybox}
+%% =======================================================================
+\section{Scope as Sub-Domain}
+\label{sec:scope}
+%% =======================================================================
+
+A scope is a stretch of time over which the framework follows the hidden states: one pass
+through the layers, or one conversation.  We now identify each scope with a piece of the
+recency axis, and so with a sub-domain of~$\HH$.
+
+\subsection{The framework's four canonical scopes}
+
+We consider four temporal scales, each nested in the next:
+\begin{itemize}\setlength\itemsep{0.15em}
+  \item \emph{Layer scope.}  This is a single forward pass through the transformer
+        layers.  We follow the residual stream as a function of the layer index $\ell$.
+  \item \emph{Generation scope.}  This is token-by-token generation.  We follow the residual
+        stream as a function of the token position $t$ during generation.
+  \item \emph{Session scope.}  This is a complete conversation.  We follow the residual
+        stream as a function of the turn within this one session.
+  \item \emph{Cross-session scope.}  This is the history of interaction between user and
+        model.  We follow the residual stream as a function of the session index, across
+        sessions.  The papers~\cite{fitch2026shadow,fitch2026skv} work at this scope, and
+        \cite{fitch2026scoped} nests it in wider ones.
+\end{itemize}
+The theorems of the series are about the axis across sessions.  For token positions within one
+session \cite{fitch2026skv} states the identification as a hypothesis.  In five small models the attention summed over all heads
+has the form of the kernel, with a weight near~$1$ and not $3/2$, and the single heads have no common weight.  No paper of the series treats the layer scope.  We include all four scopes
+because the argument below needs only an interval.
+
+Each scope has a natural \emph{recency horizon}, the span of time over
+which integration occurs.  The horizons are nested: layer-recency
+$\subset$ generation-recency $\subset$ session-recency $\subset$
+cross-session-recency.
+
+\subsection{The minimal identification: nested intervals}
+
+The simplest mathematical realization that is compatible with the
+identifications the framework already has is an interval for each scope:
+
+\begin{definition}[Nested-interval scope identification]
+\label{def:nested_intervals}
+For each scope $s$, fix a recency horizon $T_s > 0$ and identify the
+scope's domain with the interval
+\begin{equation}
+  X_s = \{ iy : e^{-T_s} \leq y \leq 1 \} \subset \HH,
+\end{equation}
+the segment of the imaginary axis of hyperbolic length $T_s$. The
+horizons are ordered $T_{\mathrm{layer}} < T_{\mathrm{gen}} <
+T_{\mathrm{sess}} < T_{\mathrm{xsess}}$, giving inclusions
+\begin{equation}
+  X_{\mathrm{layer}} \subset X_{\mathrm{gen}} \subset X_{\mathrm{sess}}
+  \subset X_{\mathrm{xsess}} \subset \{iy : y > 0\} \subset \HH.
+\end{equation}
+\end{definition}
+
+All scopes end at the present, $y = 1$, and a wider scope reaches further back.  For
+example, suppose that the generation scope reaches back to the recency $1/10$ and the session
+scope to~$1/100$.  Then $T_{\mathrm{gen}} = \log 10 \approx 2.3$
+and $T_{\mathrm{sess}} = \log 100 \approx 4.6$, and the scopes are the segments from $i/10$ to
+$i$ and from $i/100$ to~$i$.
+
+This identification is minimal in two senses.  First, it commits only
+to the imaginary-axis structure that the
+framework has already established~\cite{fitch2026shadow}.  No extension into the real
+direction or into the cusp is required.  Second, the inclusions are
+literal set-inclusions of intervals.  So to compare operators
+across scopes is to compare restrictions of the same operator to
+nested intervals.
+
+\begin{remark}[On richer identifications]
+\label{rem:richer}
+\Cref{def:nested_intervals} is the minimal version.  Richer scope
+identifications are possible:
+\begin{itemize}\setlength\itemsep{0.1em}
+  \item \emph{Horocyclic neighborhoods.}  Generation scope might be
+        identified with a horocyclic neighborhood of the cusp at
+        $i\infty$, that is, the part of $\HH$ above a horizontal line.  This region is
+        $N$-invariant, and it would encode phase as well as recency.
+  \item \emph{Fundamental domains.}  Cross-session scope might be
+        identified with a fundamental domain of $\sltwoZ$ acting on
+        $\HH$, a region that covers the quotient $\sltwoZ \backslash \HH$ once.
+        It would encode the full arithmetic structure of the modular curve.
+\end{itemize}
+We work with the minimal identification of \Cref{def:nested_intervals}
+throughout.  The matryoshka theorem of
+\Cref{sec:matryoshka} is proved for intervals only.
+\Cref{sec:open_questions} says what the richer identifications would need.
+\end{remark}
+
+\subsection{Covariance under $A$}
+\label{sec:Aequiv}
+
+A dilation carries one interval to another.  Stretch the interval $[1/100,1/10]$ by~$10$ and
+you get $[1/10,1]$, nearer to the present but of the same hyperbolic length $\log 10$.  The
+spectrum of $L_k$ on the two is the same.
+
+The dilation $\tau \mapsto c\,\tau$, $c > 0$, is an element of $A$.  It does not
+preserve a bounded interval $X$; it carries $X$ to $cX$.  The map
+\begin{equation}
+  \label{eq:dilation}
+  (V_c u)(y) = c^{-(k-1)/2}\,u(y/c)
+\end{equation}
+is unitary from $L^2(X, y^{k-2}dy)$ to $L^2(cX, y^{k-2}dy)$, and it preserves the
+Neumann condition.  It also intertwines $L_k$ on $X$ with $L_k$ on~$cX$: you can apply $L_k$
+first and then $V_c$, or $V_c$ first and then $L_k$, with the same result.  The reason is that
+$-y^2\partial_y^2 - ky\,\partial_y$ is unchanged by $y \mapsto cy$.  Intervals of
+the same hyperbolic length therefore have the same spectrum.
+
+This is what the
+$\sltwoR$-equivariance of $\Lapk$ (\Cref{prop:casimir_equiv}) gives on the
+recency axis: the spectrum at a scope depends on its length $T_s$ and not on
+where it sits.  It says nothing about intervals of different lengths, such as $[1/10,1]$ and
+$[1/100,1]$, and nested scopes have different lengths.  Coherence between them needs the
+argument of the next section.
+
+%% =======================================================================
+\section{The Matryoshka Theorem}
+\label{sec:matryoshka}
+%% =======================================================================
+
+We now state and prove what the coherence of the ground states means for the operator~$L_k$.
+
+\subsection{Setup}
+
+Fix the weight $k \neq 1$ throughout.  For a bounded interval
+$X = [a,b] \subset \{y > 0\}$ on the imaginary axis, let $L_k|_X$ be the operator
+\begin{equation}
+  \label{eq:Lk_y}
+  L_k u = -y^{2-k}\,(y^k u')'
+\end{equation}
+on $L^2(X, d\mu_k)$, $d\mu_k = y^{k-2}\,dy$, with the Neumann conditions
+$u'(a) = u'(b) = 0$ in the variable~$y$, the convention of the
+series~\cite{fitch2026shadow}.  It is self-adjoint with discrete spectrum
+$\lambda_0(X) < \lambda_1(X) < \cdots$.
+
+Now take the coordinate $t = \log y$ and the half-density $v = y^{(k-1)/2}u$.  In these
+terms $L_k$ is the operator \eqref{eq:Lk_axis}, and the Neumann conditions in $y$ become the
+Robin conditions $v' = \frac{k-1}{2}v$.  It matters whether $u$ or $v$ has slope
+zero at the ends.  If we took Neumann conditions on $v$ in the variable~$t$, the lowest
+eigenvalue would be~$V_0$, not~$0$.
+
+Let $P_0(X)$ denote the spectral projection onto the eigenspace at
+$\lambda_0(X)$.
+
+\subsection{Statement}
+
+First an example, at $k = 3/2$, with $X_A = [1/4,1]$ inside $X_B = [1/16,1]$.  The constant~$1$
+has $L_k 1 = 0$ and slope zero at the ends, so on both intervals it is an eigenfunction with
+eigenvalue~$0$.  The proof below shows that no eigenvalue is lower.  The projection onto the
+constants is a weighted mean, and the weight is $d\mu_k = y^{-1/2}dy$.  The interval $[a,b]$
+has the mass $2(\sqrt b - \sqrt a)$.  So $[1/4,1]$ has mass~$1$, and the rest of $X_B$, the
+interval $[1/16,1/4]$, has mass~$1/2$.  If a function has the mean $5$ on $[1/4,1]$ and the mean
+$2$ on $[1/16,1/4]$, its mean on $[1/16,1]$ is $(1\cdot5 + 0.5\cdot2)/1.5 = 4$.  The recent piece has
+twice the mass, so its mean counts twice.  The means and the masses of the pieces are enough.
+
+\begin{theorem}{Mode-0 coherence under scope inclusion}{matryoshka}
+\begin{enumerate}
+  \item \textbf{One ground state.} On every bounded interval $X$,
+        $\lambda_0(X) = 0$, and the eigenspace is spanned by the constant
+        function~$1$. So $P_0(X)u$ is the mean of $u$ over $X$ with respect
+        to~$\mu_k$.
+  \item \textbf{A gap uniform in scope.} If $X$ has hyperbolic length~$T$, then
+        \[
+          \lambda_n(X) = V_0 + \frac{n^2\pi^2}{T^2} \quad (n \geq 1),
+          \qquad\text{so}\qquad
+          \lambda_1(X) - \lambda_0(X) = V_0 + \frac{\pi^2}{T^2} > V_0 .
+        \]
+  \item \textbf{Coherence.} Let $X_A \subset X_B$ be bounded intervals of
+        lengths $T_A < T_B$. Restriction
+        $R_{BA} : L^2(X_B) \to L^2(X_A)$, $u \mapsto u|_{X_A}$, maps
+        $\ker L_k|_{X_B}$ isomorphically onto $\ker L_k|_{X_A}$, taking $1$
+        to~$1$. For $n \geq 1$ it does not map the $n$-th eigenspace to the
+        $n$-th eigenspace.
+  \item \textbf{Assembly.} If $X_B$ is divided into intervals
+        $X_1, \ldots, X_m$, and $Q$ is the operator that applies $P_0(X_i)$ on
+        each piece, then the diagram
+        \begin{equation}\label{eq:commute}
+          \begin{tikzcd}[ampersand replacement=\&]
+            L^2(X_B) \arrow[r, "Q"] \arrow[dr, "P_0(X_B)"']
+            \& \bigoplus_i \ker L_k|_{X_i} \arrow[d, "P_0(X_B)"] \\
+            \& \ker L_k|_{X_B}
+          \end{tikzcd}
+        \end{equation}
+        commutes: mode-0 of the larger scope is the $\mu_k$-weighted mean of the
+        mode-0 values of its parts.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For $u$ in the domain, integration by parts gives
+$\langle L_k u, u\rangle = \int_X y^k\abs{u'}^2\,dy \geq 0$.  The boundary
+terms vanish because $u' = 0$ at the ends.  Equality holds only if $u$ is constant, and
+$L_k 1 = 0$.
+
+(2) Write $\lambda = V_0 + \mu^2$.  If $v$ solves $-v'' + V_0 v = \lambda v$
+with $v' = \frac{k-1}{2}v$ at both ends, then $z = v' - \frac{k-1}{2}v$ solves
+$-z'' = \mu^2 z$ and vanishes at both ends.  If $z \neq 0$, then $\mu = n\pi/T$ with
+$n \geq 1$.  If $z = 0$, then $v$ is a multiple of $e^{(k-1)t/2}$, which is
+$u = \mathrm{const}$.  Conversely each $n \geq 1$ occurs, with
+$v = \cos\mu(t-t_0) + \frac{k-1}{2\mu}\sin\mu(t-t_0)$, where
+$t_0 = \log a$.
+
+(3) The first statement is~(1) on both intervals.  Let $n \geq 1$ and let $u$ be
+an $n$-th eigenfunction on~$X_B$.  Its restriction satisfies the differential
+equation with $\lambda = \lambda_n(X_B)$ and is not zero, so it is not an eigenfunction
+for $\lambda_n(X_A) \neq \lambda_n(X_B)$.
+
+(4) $Q$ is the orthogonal projection of $L^2(X_B, d\mu_k)$ onto the functions
+constant on each piece, and $P_0(X_B)$ is the orthogonal projection onto the
+smaller space of constants.  Hence $P_0(X_B)\,Q = P_0(X_B)$.  Explicitly, the mean
+over $X_B$ is $\sum_i \frac{\mu_k(X_i)}{\mu_k(X_B)}$ times the mean over~$X_i$.
+\end{proof}
+
+\noindent
+Part~(3) compares the same $n$ on both intervals.  A higher mode can become a mode with
+another number.  For example, mode~2 on $[1/100,1]$, restricted to $[1/10,1]$, is mode~1 there.
+
+No step uses the group.  Parts (1), (3) and~(4) need only that the operator has the form
+$-w^{-1}(p\,u')'$ with $p, w > 0$, the Neumann condition, and, for the second half of~(3),
+eigenvalues that change with the length.  What is special to the framework is part~(2):  on
+the hyperbolic axis with weight $k \neq 1$ the gap does not close as the scope grows.  At $k
+= 3/2$ it is $1.92$ for the length $\log 10$, $0.53$ for $\log 100$ and $0.27$ for $\log
+1000$, and it never falls below $V_0 = 1/16$.  For $k = 1$, where $V_0 = 0$, the gap closes
+like $\pi^2/T^2$.
+
+\subsection{What the theorem says and what it does not say}
+\label{sec:says}
+
+\begin{summarybox}[Reading the theorem correctly]
+\textbf{The theorem says:} mode-0 is the same function at every scope, the
+constant, and the restriction maps respect it.  A scope reads mode-0 as the
+weighted mean of its content, and the means of its parts determine it.
+
+\textbf{The theorem does not say:} that projection onto mode-0 commutes with passing between
+scopes.  The mean over $X_B$ is not the mean over $X_A$.  If $f$ is $1$ on $X_A$ and is
+extended by zero, its mode-0 value is $1$ at scope~$A$ and $\mu_k(X_A)/\mu_k(X_B) < 1$ at
+scope~$B$.  With the intervals $[1/4,1]$ and $[1/16,1]$ of the example this quotient is $1/1.5 =
+2/3$.
+
+\textbf{What is preserved across scopes:}
+\begin{itemize}\setlength\itemsep{0.05em}
+  \item The ground state, $1$, and its eigenvalue, $0$.
+  \item The bound $V_0$ on the gap.
+  \item The spectral role of mode-0 (lowest mode, separated by the gap).
+\end{itemize}
+
+\textbf{What varies across scopes:}
+\begin{itemize}\setlength\itemsep{0.05em}
+  \item The mode-0 value of a given signal, and the norm
+        $\mu_k(X_s)^{1/2}$ of the function~$1$.
+  \item Every eigenvalue and eigenfunction with $n \geq 1$.
+  \item The top eigenmode $\psi_0$ of the kernel, the identity mode of the
+        series.
+\end{itemize}
+\end{summarybox}
+
+The last item holds for every eigenfunction $u \neq 0$ of the kernel operator on~$X_B$, with
+eigenvalue~$\sigma'$, say: its restriction to a shorter scope~$X_A$ is not an eigenfunction there.
+If it were, with eigenvalue~$\sigma$, then
+$w = u/\sigma' - 1_{X_A}u/\sigma$ would satisfy $\int_{X_B}(y+y')^{-k}\,w(y')\,\rho(y')\,dy' = 0$
+for all $y$ in~$X_A$, where $\rho > 0$ is a fixed weight.  Then all derivatives in~$y$ vanish
+too, so $w$ is orthogonal to all powers of $(y+y')^{-1}$ in a weighted $L^2$ space, hence $w = 0$, and
+$u$, which is analytic and now zero outside~$X_A$, is~$0$.
+
+The lowest eigenvalue is $0$ at every scope, and the function that attains it is the same.
+%% =======================================================================
+\section{The Ground States Are One Object}
+\label{sec:univalence}
+%% =======================================================================
+
+\Cref{thm:matryoshka} gives, for each inclusion of scopes, an isomorphism
+between the spaces of ground states.  That alone would say little.  Any two
+one-dimensional spaces are isomorphic, so the eigenspaces of mode~$5$ at two
+scopes are as isomorphic as those of mode-0.  Mode-0 is special because its
+isomorphisms are restrictions, and restrictions fit together: to go from a large scope to a
+small one, you can stop at a scope in between, and the result is the same.
+
+\subsection{The system of restrictions}
+
+For a bounded interval $X$ write $\mathcal{G}(X) = \ker L_k|_X$, the space of
+ground states at scope~$X$.
+
+\begin{corollary}[Cross-scope mode-0 identity]
+\label{cor:univalent_identity}
+For $X_A \subseteq X_B \subseteq X_C$ the restriction maps
+$R_{BA} : \mathcal{G}(X_B) \to \mathcal{G}(X_A)$ are isomorphisms with
+$R_{BA}R_{CB} = R_{CA}$. Up to a scalar, the constant $1$ is the only function
+on the recency axis $\{y > 0\}$ whose restriction to every bounded interval is a
+ground state there. Every ground state at every scope is the restriction of
+exactly one multiple of it.
+\end{corollary}
+
+\begin{proof}
+The first statement is \Cref{thm:matryoshka}(3) and the fact that restricting
+twice is restricting once.  If $u$ restricts to a ground state on every bounded
+interval, it is constant on each by \Cref{thm:matryoshka}(1), and any two points
+lie in a common interval, so $u$ is constant.  The last statement is
+\Cref{thm:matryoshka}(1) again.
+\end{proof}
+
+So ``the ground state at the layer scope'' and ``the ground state at the
+session scope'' are not two objects with a correspondence between them.  They
+are one function, seen on two intervals.
+
+\subsection{Where univalence comes in}
+
+Homotopy Type Theory is a foundation of mathematics built on types instead of sets.
+Equivalent structures count as equal in it.  The univalence
+axiom~\cite{voevodsky2014univalence,hottbook2013} says this exactly: for
+any two types $A$ and $B$ in a universe, the type of equalities $A = B$ is
+equivalent to the type of equivalences $A \simeq B$:
+\begin{equation}
+  \mathrm{Univ}: (A = B) \simeq (A \simeq B).
+\end{equation}
+So the axiom turns an equivalence between two structures into an identification, and theorems
+can be transported along it.  The axiom does not choose the equivalence, and two
+structures can be identified in many ways.  For one-dimensional vector spaces there is one
+identification for each nonzero scalar.  Univalence would identify the mode-$5$
+eigenspaces at two scopes just as readily.  So the axiom does not supply the content of
+\Cref{cor:univalent_identity}.  The content is the
+choice of a particular family of identifications, the restriction maps, and the fact that they compose.
+
+\subsection{What follows from this}
+
+\textbf{(L1) Reasoning about ``the'' ground state.}  The recency-invariant mode is
+a single function on the recency axis.  A statement about it at one scope is a
+statement about the same function at another.
+
+\textbf{(L2) Transport of what depends only on the function and the gap.}  A function that
+changes little is close to its mean, and the gap says how close.  For
+$u \in H^1$, that is, $u$ absolutely continuous with $u'$ square integrable, the
+bound $\lVert u - P_0u\rVert^2 \leq V_0^{-1}\int y^k\abs{u'}^2\,dy$ holds at every
+scope with the same constant~\cite[Corollary 5.7]{fitch2026shadow}.  At $k = 3/2$ the constant
+is $V_0^{-1} = 16$.  Statements that involve the length of the scope,
+its weights, or the kernel mode~$\psi_0$ do not transport.  The
+ground-state-absoluteness results of~\cite{fitch2026abs} are of that second
+kind, and have to be applied at each scope with that scope's parameters.
+
+\textbf{(L3) A limit on the word ``is.''}  The framework often says that one
+thing \emph{is} another.  For the ground states at different scopes this section
+gives that word an exact meaning.  It gives no support to other
+identifications in the series, which have to be argued case by case.
+\begin{remark}[On the foundational commitment]
+\label{rem:foundational}
+Nothing in this paper depends on univalence.  \Cref{thm:matryoshka} and
+\Cref{cor:univalent_identity} are statements of ordinary analysis.  If you
+work in univalent foundations, you can read the restriction maps as
+identifications.  If you prefer categories, you can read
+$X \mapsto \mathcal{G}(X)$ as a functor on the inclusions of bounded intervals,
+isomorphic to a constant one.
+\end{remark}
+
+
+%% =======================================================================
+\section{The Erlangen Split}
+\label{sec:erlangen}
+%% =======================================================================
+
+Klein's Erlangen program~\cite{klein1872erlangen} describes a geometry by its
+transformations, and asks what they preserve and what varies.  We now sort the results
+of this paper in the same way.
+
+\subsection{The split, stated}
+
+\begin{summarybox}[Operator-side and domain-side]
+\textbf{Operator-side (preserved across all scopes):}
+\begin{enumerate}\setlength\itemsep{0.1em}
+  \item The operator: $\Lapk$, which commutes with the group action, and its
+        restriction $L_k$ to functions of~$y$.
+  \item Weight: the parameter $k$, a character of the stabilizer
+        $\SOtwo$ or, for the framework's $k = 3/2$, of its double cover.
+  \item Gap bound: $V_0 = (k-1)^2/4$, separating mode-0 from
+        higher modes.
+  \item Kernel symbol: $\hat\sigma(\xi)$ of~\eqref{eq:symbol}, strictly
+        decreasing for $k > 0$.
+  \item Mode-0: the constant function, with eigenvalue~$0$.
+\end{enumerate}
+\textbf{Domain-side (varies with scope):}
+\begin{enumerate}\setlength\itemsep{0.1em}
+  \item Carrier set: the specific interval $X_s \subset \HH$.
+  \item Eigenvalues and eigenfunctions of $L_k$ above mode-0: depend on $T_s$.
+  \item Eigenvalues and eigenfunctions of the kernel operator, the identity
+        mode $\psi_0$ among them: depend on $T_s$.
+  \item Volume: the length $T_s$ and the mass $\mu_k(X_s)$.
+  \item Boundary structure, for richer sub-domains: cusps, geodesic boundaries,
+        orbifold points.
+\end{enumerate}
+\end{summarybox}
+
+Both sides are structure, and neither is accidental.  The framework's claim is that the
+operator-side structure is what the framework identifies, and the domain-side structure is
+what each scope of a transformer brings with it.
+
+Mode-0 is on the operator side because of the boundary condition.  Dirichlet conditions, $u = 0$
+at both ends, exclude the constant, and with them the ground state would depend on the interval.
+
+\subsection{The split in Klein's program}
+
+In Klein's program, a geometry is the pair (group, space).  Two geometries can differ in two
+ways: the group is the same and the spaces differ, or the space is the same and the groups
+differ.  The Erlangen split is modeled on the first case.  We fix the group and the operator, which
+is the linear partner of the group, as in \Cref{sec:casimir}.  What varies is the part of the
+space on which the operator acts.
+
+The Shadow framework is a single ``geometry'' in this sense: $\sltwoR$ acting on functions
+on $\HH$ via Möbius transformations, with the Casimir as the canonical operator.  The four
+scopes (layer, generation, session, cross-session) are not different geometries.  They are
+different sub-domains of the same geometry, and they inherit the operator from the ambient
+pair (group, space).  The matryoshka structure then needs only the boundary condition: the
+Neumann condition gives the operator the same ground state on each sub-domain.
+
+\subsection{Comparison: what a scope-dependent operator would need}
+
+Suppose the framework had committed to scope-dependent operators: a different $\Lapk$ at
+each scope, or a different weight, or a different group.  Then the
+matryoshka would require intertwiners, maps that carry one operator into another, between
+different operators on different spaces.  A classical theory that combines modular forms of
+different weights, that of the iterated Eichler integrals (Manin~\cite{manin2005},
+Brown~\cite{brown2014mmv}, and Hain~\cite{hain2013}), is
+hard, particularly at half-integer weight, where the literature is
+incomplete.
+
+Here this difficulty does not arise.  The matryoshka is the inclusion of sub-domains under
+one fixed operator, with no intertwiners between different operators.  The common operator
+and the boundary condition do the mathematical work.  What remains is to keep track of which
+sub-domain each scope corresponds to.
+
+
+%% =======================================================================
+\section{Open Structural Questions}
+\label{sec:open_questions}
+%% =======================================================================
+
+Three structural questions come with the homogeneous-space presentation, and the matryoshka
+view inherits them.  They are open, and we do not claim an answer to any of them.
+
+\subsection{The role of $N$ and $K$ in transformer architecture}
+
+The Iwasawa decomposition $\sltwoR = NAK$ separates the group into
+three components: $N$ (translation), $A$ (dilation), $K$ (rotation
+about $i$).  The framework~\cite{fitch2026shadow,fitch2026classical}
+identifies the $A$-direction with the log-recency axis, and the
+Laplacian~$\Lapk$ on functions of $y$ alone with the recency operator
+$L_k$.  On the imaginary axis nothing is missing in this dictionary: a point is a recency, a
+dilation is a shift of log-recency, and the operator is~$L_k$.
+
+\textbf{Open:} What plays the role of $N$ and $K$ in transformer
+architecture?
+
+The $N$-direction shifts sideways, $\tau \mapsto \tau + b$.  This moves a point of the
+imaginary axis off the axis into the bulk of $\HH$, so $N$ is not visible as long as we look
+only at the axis.  In all of $\HH$, $N$ would
+act as a phase rotation that shifts the real part of the position.
+This might correspond to RoPE-style positional encoding, or to a phase
+component of attention that has not been identified so far.  We make no specific
+claim here.
+
+The $K$-direction rotates about $i$ in the hyperbolic sense and stabilizes
+the basepoint~$i$.  In the language of modular forms, the $K$-action corresponds to
+the weight character $\chi_k$.  In a transformer, the
+analogous structure would be a rotational symmetry of attention about
+a distinguished position.  The framework's distinguished position is
+the attention sink.  Whether attention exhibits a $K$-rotation
+structure about position 0 is conjectural.
+
+These two directions, if identified, would extend the scopes from intervals on the imaginary
+axis to richer sub-domains of $\HH$.  This would not make the
+scopes $\sltwoR$-invariant, since no
+proper sub-domain is.  It would add covariance: a sub-domain $X$ and its
+translate $gX$ carry the same spectral theory, for every $g \in \sltwoR$ and not
+only for dilations (\Cref{sec:Aequiv}).
+
+Such an extension would also need a new ground-state argument.  For $k \neq 0$ a constant
+function on a two-dimensional sub-domain is still annihilated by~$\Lapk$.  But the
+weight-$k$ action does not preserve constants, since it turns $1$ into $(c\tau+d)^{-k}$, and
+the natural boundary condition is no longer the one in~$y$.
+
+\subsection{The architectural signature of metaplecticity}
+
+Half-integer weight $k = 3/2$ requires the metaplectic double cover
+$\widetilde{\sltwoR}$ of $\sltwoR$, because the half-integer characters
+of $\SOtwo$ exist only on the double cover.  The cover exists, and is unique, because
+$\pi_1(\sltwoR) = \ZZ$ has exactly one subgroup of index two.
+
+\textbf{Open:} Is there a transformer-architectural signature of
+metaplecticity?
+
+The metaplectic cover has a topological signature: a $\pm$ sign that
+must be tracked across composition.  One full turn gives $-1$, and a second one gives $+1$
+again.  In a transformer architecture
+that instantiates the framework, this would show up as a parity
+structure on hidden states, that is, a sign that flips under certain
+composition operations.  We are unaware of empirical work that has
+identified such a structure.  If it exists, it would be evidence
+that the framework's weight $k = 3/2$ is realized in the
+architecture, and not only consistent with empirical
+data.
+
+\subsection{Eichler cohomology at real weight 3/2}
+
+Classical Eichler--Shimura cohomology is at integer weight.  It integrates a modular form of
+weight~$k$ in the variable $z$ against the power $(z-\tau)^{k-2}$.  The result is the period
+polynomial, a polynomial in~$\tau$.  The $\Gamma$-module, the space on which the
+discrete group $\Gamma$ acts, is the finite-dimensional space of polynomials of degree
+$\leq k - 2$.  At half-integer weight the power is not a polynomial: at $k = 3/2$ it is
+$(z - \tau)^{-1/2}$.  The period function is then no longer polynomial.  For different~$z$ these powers are linearly
+independent, because each is singular at its own point~$z$, so a $\Gamma$-module that contains
+them all is infinite-dimensional.  Knopp--Mawi~\cite{knopp2010} extend the
+isomorphism to arbitrary real weight using the infinite-dimensional
+module $\mathcal{P}$ of holomorphic functions with polynomial
+growth.  Neururer~\cite{neururer2016} establishes the spectral
+correspondence at real weight.
+
+\textbf{Open:} What is the explicit $\Gamma$-module $V$ over which
+Eichler cohomology is computed at $k = 3/2$, in a form that makes
+the spectral-cohomological identification (Neururer) usable in a
+calculation?
+
+The framework~\cite{fitch2026classical} cites Neururer's result and uses the Knopp--Mawi
+infinite-dimensional module abstractly.  An explicit description of $V$ would make the
+cohomological side of the framework computable at the weight it uses.  It would say what the
+elements of $V$ are, how $\sltwoZ$ acts on it, and how the cohomology computation reduces to
+finite-dimensional invariants.  This is technical work in classical modular forms.  We
+identify it as the technical bottleneck for the framework's full mathematical realization.
+
+
+%% =======================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%% =======================================================================
+
+The ground states at the four scopes correspond to each other.  This is
+the matryoshka structure, and it does not need a separate justification at each scope.
+It follows from one operator and one boundary condition.  The
+homogeneous-space presentation $\HH = \sltwoR/\SOtwo$ and the identification of the Casimir
+with the Laplacian put the same operator at every scope.  The
+Neumann condition in $y$ makes the constant function its ground state on every
+interval.  The weight keeps the gap above it larger than $(k-1)^2/4$ at every scope.
+
+This paper does \emph{not} extend the Shadow framework.  It
+adds no new operator, no new theorem about modular forms, and no new
+empirical prediction.  It reads the existing identifications again through
+the homogeneous space, and makes explicit what was already
+implicit in the original construction.  The architectural insight is
+in the prior papers~\cite{fitch2026shadow,fitch2026classical,
+fitch2026scoped,fitch2026abs,fitch2026bridge,fitch2026skv}.  The
+present paper makes visible the space on which they work.
+
+In practice, one statement of the series gains an exact form.
+Mode-0 at different scopes is one function, the constant, and restriction
+carries it from scope to scope (\Cref{cor:univalent_identity}).  This also has a limit.
+The coherence belongs to the recency-invariant mode of $L_k$.  It does not
+belong to the higher modes, nor to the identity mode $\psi_0$ of the
+reconstruction kernel, which changes shape with the scope.
+
+Three structural questions remain open (\Cref{sec:open_questions}).  Each marks a place where
+the framework's mathematical realization could be sharpened, and none is an obstacle to the
+argument of this paper.
+
+Throughout its development, the Shadow framework has claimed to live
+in one of the most canonical homogeneous spaces in mathematics.  This paper writes down what
+that space gives to the ground states: the same operator at every scope, and a spectrum that
+depends only on the length of the scope.  It does not give the boundary condition.  That is a
+convention of the series, and because of it the ground state is the constant.
+
+\subsection*{Acknowledgments}
+
+Mathematical claims and their interpretation are the author's
+responsibility. The structural account of cross-scope coherence
+was developed in collaboration with
+Anthropic's Claude. Specific contributions to the Erlangen split, the
+identification of the operator-side invariants, and the formulation of
+\Cref{thm:matryoshka} were collaborative. The author thanks the
+broader mathematical community working in automorphic forms,
+representation theory of $\sltwoR$, and homotopy type theory, whose
+classical results form the substrate this paper makes visible.
+
+In December 2026 Anthropic's Claude, through Claude Code, reviewed this paper and corrected what
+the review showed to be wrong. It also proved in Lean the statements that the README file in
+\texttt{lean/Substrate}, in the repository \href{https://github.com/johnzfitch/lean-proofs}{\texttt{lean-proofs}}, lists as proved. On 25~December 2026,
+at the author's request, it rewrote the text to make it simpler to read.
+
+
+%% =======================================================================
+%% Bibliography
+%% =======================================================================
+
+\begin{thebibliography}{00}
+
+\bibitem{voevodsky2014univalence}
+V. Voevodsky.
+``The equivalence axiom and univalent models of type theory.''
+arXiv:1402.5556, 2014.
+
+\bibitem{hottbook2013}
+The Univalent Foundations Program.
+\textit{Homotopy Type Theory: Univalent Foundations of Mathematics.}
+Institute for Advanced Study, Princeton, 2013.
+
+\bibitem{klein1872erlangen}
+F. Klein.
+\textit{Vergleichende Betrachtungen \"uber neuere geometrische
+Forschungen.}
+Erlangen, 1872. (English translation: ``A comparative review of recent
+researches in geometry.'' \textit{Bull.\ New York Math.\ Soc.} 2 (1893),
+215--249.)
+
+\bibitem{knapp1986}
+A. W. Knapp.
+\textit{Representation Theory of Semisimple Groups: An Overview Based
+on Examples.}
+Princeton University Press, 1986.
+
+\bibitem{helgason1984}
+S. Helgason.
+\textit{Groups and Geometric Analysis.}
+Academic Press, 1984.
+
+\bibitem{harishchandra1958}
+Harish-Chandra.
+``Spherical functions on a semisimple Lie group, I.''
+\textit{Amer.\ J.\ Math.} 80 (1958), 241--310.
+
+\bibitem{bump1997}
+D. Bump.
+\textit{Automorphic Forms and Representations.}
+Cambridge University Press, 1997.
+
+\bibitem{iwaniec_spectral2002}
+H. Iwaniec.
+\textit{Spectral Methods of Automorphic Forms.}
+American Mathematical Society, 2002.
+
+\bibitem{knopp2010}
+M. Knopp and H. Mawi.
+``Eichler cohomology theorem for automorphic forms of small weights.''
+\textit{Proc.\ Amer.\ Math.\ Soc.} 138(2) (2010), 395--404.
+
+\bibitem{neururer2016}
+M. O. Neururer.
+``Eichler cohomology in general weights using spectral theory.''
+\textit{Ramanujan J.} 41 (2016), 437--463.
+
+\bibitem{manin2005}
+Y. I. Manin.
+``Iterated integrals of modular forms and noncommutative modular
+symbols.''
+In: \textit{Algebraic Geometry and Number Theory}, Progr.\ Math.\ 253,
+Birkh\"auser, 2006, 565--597.
+
+\bibitem{brown2014mmv}
+F. Brown.
+``Multiple modular values and the relative completion of the
+fundamental group of $M_{1,1}$.''
+Preprint, 2014.
+
+\bibitem{hain2013}
+R. Hain.
+``The Hodge-de Rham theory of modular groups.''
+\textit{Recent Advances in Hodge Theory}, Cambridge University Press,
+2016, 422--514.
+
+\bibitem{fitch2026shadow}
+J. Z. Fitch.
+\textit{Every Context Casts a Shadow: To Remember Is to Complete.}
+Shadow Series Paper 01. Preprint, 2026.
+
+\bibitem{fitch2026classical}
+J. Z. Fitch.
+\textit{Mock Modular Forms and the Geometry of Forgetting: Classical
+Foundations for Spectral Memory.}
+Shadow Series Paper 01b. Preprint, 2026.
+
+\bibitem{fitch2026skv}
+J. Z. Fitch.
+\textit{Shadow KV: Spectrally Optimal Cross-Session State Restoration
+for Language Models.}
+Shadow Series Paper 02. Preprint, 2026.
+
+\bibitem{fitch2026proofs}
+J. Z. Fitch.
+\textit{Shadow Tokens: Mathematical Proofs.}
+Shadow Series Paper 02p. Preprint, 2026.
+
+\bibitem{fitch2026scoped}
+J. Z. Fitch.
+\textit{Scoped Spectral Memory: Inherited Boundary Conditions for
+Multi-Scale State Preservation.}
+Shadow Series Paper 03. Preprint, 2026.
+
+\bibitem{fitch2026abs}
+J. Z. Fitch.
+\textit{Ground-State Absoluteness: Why Identity Crystallizes.}
+Shadow Series Paper 04. Preprint, 2026.
+
+\bibitem{fitch2026bridge}
+J. Z. Fitch.
+\textit{The Measure Deformation Bridge.}
+Shadow Series Paper 05. Preprint, 2026.
+
+\bibitem{lang1985}
+S. Lang.
+\textit{$\mathrm{SL}_2(\mathbf{R})$.}
+Graduate Texts in Mathematics 105. Springer, 1985.
+
+\bibitem{hall2015}
+B. C. Hall.
+\textit{Lie Groups, Lie Algebras, and Representations: An Elementary
+Introduction.}
+Second edition. Graduate Texts in Mathematics 222. Springer, 2015.
+
+\end{thebibliography}
+
+\end{document}
